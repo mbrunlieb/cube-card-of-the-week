@@ -1,273 +1,57 @@
 {
-  "weekLabel": "TannerGold vs Dillon C \u2014 Team cube draft - March 2026",
+  "weekLabel": "Ben H vs Dillon C \u2014 Team cube draft - March 2026",
   "deckA": {
     "name": "Team cube draft - March 2026\t",
-    "drafter": "TannerGold",
+    "drafter": "Ben H",
     "cards": [
       {
-        "name": "Abundant Harvest",
-        "imageUrl": "https://cards.scryfall.io/normal/front/1/6/16782095-0b7f-4489-8a97-b74f8efef352.jpg?1783927427",
+        "name": "Badlands",
+        "imageUrl": "https://cards.scryfall.io/normal/front/5/6/56058359-3c0b-49db-a0ce-9ded4c3f4372.jpg?1783948279",
         "imageUrlBack": null
       },
       {
-        "name": "Abundant Harvest",
-        "imageUrl": "https://cards.scryfall.io/normal/front/1/6/16782095-0b7f-4489-8a97-b74f8efef352.jpg?1783927427",
+        "name": "Basalt Monolith",
+        "imageUrl": "https://cards.scryfall.io/normal/front/e/5/e5951ebc-8fee-4305-a776-b2bd751c9818.jpg?1783938052",
         "imageUrlBack": null
       },
       {
-        "name": "Aftermath Analyst",
-        "imageUrl": "https://cards.scryfall.io/normal/front/1/c/1c1aa6f8-2d34-4f4b-9184-0eab2e4745f7.jpg?1783912870",
+        "name": "Chaos Defiler",
+        "imageUrl": "https://cards.scryfall.io/normal/front/1/c/1c0f2873-5849-4cab-855a-2fbbc41dbb6c.jpg?1783920860",
         "imageUrlBack": null
       },
       {
-        "name": "Birds of Paradise",
-        "imageUrl": "https://cards.scryfall.io/normal/front/b/8/b8852e36-204c-4b3a-a4f8-33a98548fa7b.jpg?1783947821",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Bristly Bill, Spine Sower",
-        "imageUrl": "https://cards.scryfall.io/normal/front/5/2/52eef0d6-24b7-40b7-8403-e8e863d0cd55.jpg?1783911810",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Broadside Bombardiers",
-        "imageUrl": "https://cards.scryfall.io/normal/front/e/c/ec9df172-9fdb-4b0c-a23a-865b83c8fa40.jpg?1783913918",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Charming Scoundrel",
-        "imageUrl": "https://cards.scryfall.io/normal/front/c/8/c8090bcf-e17a-4110-a518-77ccd045b18f.jpg?1783915097",
-        "imageUrlBack": null
-      },
-      {
-        "name": "City of Brass",
-        "imageUrl": "https://cards.scryfall.io/normal/front/6/1/61e9c770-f05b-40df-a01f-82b734db1733.jpg?1783947351",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Conduit of Worlds",
-        "imageUrl": "https://cards.scryfall.io/normal/front/f/c/fc653708-e7de-48fb-ba4f-6e52163160e2.jpg?1783917927",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Crucible of Worlds",
-        "imageUrl": "https://cards.scryfall.io/normal/front/f/c/fcc887b1-299e-49f2-94ab-7c3fb24b1432.jpg?1783942985",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Devoted Druid",
-        "imageUrl": "https://cards.scryfall.io/normal/front/8/2/820e2f07-f637-4144-b45a-0e1430dcf55e.jpg?1783942744",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Fastbond",
-        "imageUrl": "https://cards.scryfall.io/normal/front/c/7/c71123b5-6be5-4c3c-972a-0aad3db1a694.jpg?1783948304",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Firebolt",
-        "imageUrl": "https://cards.scryfall.io/normal/front/9/0/90aae741-88af-4d21-a230-9a2592acdc87.jpg?1783937581",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Forest",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/0000419b-0bba-4488-8f7a-6194544ce91e.jpg?1783910776",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Forest",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/0000419b-0bba-4488-8f7a-6194544ce91e.jpg?1783910776",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Forest",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/0000419b-0bba-4488-8f7a-6194544ce91e.jpg?1783910776",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Forest",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/0000419b-0bba-4488-8f7a-6194544ce91e.jpg?1783910776",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Forest",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/0000419b-0bba-4488-8f7a-6194544ce91e.jpg?1783910776",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Forest",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/0000419b-0bba-4488-8f7a-6194544ce91e.jpg?1783910776",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Forest",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/0000419b-0bba-4488-8f7a-6194544ce91e.jpg?1783910776",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Gilded Goose",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/d/0d6977e9-dd8d-4796-9fee-443a25757e09.jpg?1786423938",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Glorybringer",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/6/06f90d62-6d21-47b1-a427-eb25a42f4dcb.jpg?1783907070",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Inferno Titan",
-        "imageUrl": "https://cards.scryfall.io/normal/front/c/8/c8cc9161-2722-4a11-8b3e-d30492072d31.jpg?1783938076",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Jetmir's Garden",
-        "imageUrl": "https://cards.scryfall.io/normal/front/2/6/26d40e03-6de4-4373-9fbf-04c1dd79e995.jpg?1783923058",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Lotus Cobra",
-        "imageUrl": "https://cards.scryfall.io/normal/front/1/5/151bdf3a-4445-43b1-8cea-2737c13d9dee.jpg?1783929285",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Minsc & Boo, Timeless Heroes",
-        "imageUrl": "https://cards.scryfall.io/normal/front/9/2/928036c9-11b8-493e-b9f2-8fbd3487cd19.jpg?1796038415",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Mountain",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Mountain",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Mountain",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Noble Hierarch",
-        "imageUrl": "https://cards.scryfall.io/normal/front/f/f/ff782973-e33c-4edd-bbd7-5c8dc8d59554.jpg?1783933789",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Noble's Purse",
-        "imageUrl": "https://cards.scryfall.io/normal/front/b/e/be533558-3b16-4df0-a0ca-faa1ebf2e641.jpg?1783922667",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Sowing Mycospawn",
-        "imageUrl": "https://cards.scryfall.io/normal/front/c/d/cdfadb17-76ad-4d4d-9fa7-33c4b88b4c0a.jpg?1783911255",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Strip Mine",
-        "imageUrl": "https://cards.scryfall.io/normal/front/a/4/a48bd745-5e9f-4807-97b0-29222a5b838d.jpg?1783948353",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Sunbaked Canyon",
-        "imageUrl": "https://cards.scryfall.io/normal/front/c/3/c36820fa-ee86-4206-9a0d-737a67cf5208.jpg?1783933065",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Titania, Protector of Argoth",
-        "imageUrl": "https://cards.scryfall.io/normal/front/5/8/58fb9fd5-359e-4da2-8d91-80ef50a8e390.jpg?1783926768",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Traveling Chocobo",
-        "imageUrl": "https://cards.scryfall.io/normal/front/1/5/156cfd45-1556-4804-becf-039cfff7de3d.jpg?1783906436",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Wasteland",
-        "imageUrl": "https://cards.scryfall.io/normal/front/9/9/99ff731b-8399-40c8-b539-ba6ba5783771.jpg?1783946594",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Wrenn and Six",
-        "imageUrl": "https://cards.scryfall.io/normal/front/4/a/4a706ecf-3277-40e3-871c-4ba4ead16e20.jpg?1783933076",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Ziatora's Proving Ground",
-        "imageUrl": "https://cards.scryfall.io/normal/front/7/5/75fdce80-e338-4a50-bdc6-786511feaeef.jpg?1783923052",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Zuran Orb",
-        "imageUrl": "https://cards.scryfall.io/normal/front/2/a/2ad373f3-c5f9-44a0-bbc4-518f80b08cfd.jpg?1783941772",
-        "imageUrlBack": null
-      }
-    ]
-  },
-  "deckB": {
-    "name": "Team cube draft - June 2025",
-    "drafter": "Dillon C",
-    "cards": [
-      {
-        "name": "Aether Spellbomb",
-        "imageUrl": "https://cards.scryfall.io/normal/front/f/3/f3792e8b-4ad7-4e2d-994c-c4eaac0fa55f.jpg?1783944529",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Charming Scoundrel",
-        "imageUrl": "https://cards.scryfall.io/normal/front/c/8/c8090bcf-e17a-4110-a518-77ccd045b18f.jpg?1783915097",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Echo of Eons",
-        "imageUrl": "https://cards.scryfall.io/normal/front/f/f/ff590af2-2d6c-4f16-a9b8-1a6dab6e9ad5.jpg?1783933147",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Forensic Gadgeteer",
-        "imageUrl": "https://cards.scryfall.io/normal/front/9/7/97d08a15-e61c-4421-a541-c68a4f87cb74.jpg?1783912910",
+        "name": "Cori-Steel Cutter",
+        "imageUrl": "https://cards.scryfall.io/normal/front/4/9/490eb213-9ae2-4b45-abec-6f1dfc83792a.jpg?1783907363",
         "imageUrlBack": null
       },
       {
         "name": "Galvanic Blast",
-        "imageUrl": "https://cards.scryfall.io/normal/front/f/5/f5881bbc-8600-464d-9dcd-5a7780918d1d.jpg?1792506474",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/c/0cf8cb1e-314a-4894-82df-f9812825f52e.jpg?1783930164",
         "imageUrlBack": null
       },
       {
-        "name": "Galvanic Discharge",
-        "imageUrl": "https://cards.scryfall.io/normal/front/3/2/32aa6e33-221f-414c-9b51-850d97a7e051.jpg?1790212085",
+        "name": "Goblin Engineer",
+        "imageUrl": "https://cards.scryfall.io/normal/front/a/5/a55c4d47-5252-40af-961d-c08bc688028a.jpg?1783933112",
         "imageUrlBack": null
       },
       {
-        "name": "Hullbreacher",
-        "imageUrl": "https://cards.scryfall.io/normal/front/4/d/4df8aabc-7fcb-4b7b-980b-18f499e6c170.jpg?1783928862",
+        "name": "Goblin Welder",
+        "imageUrl": "https://cards.scryfall.io/normal/front/1/7/17be21c8-d7bb-405e-addd-5aba1125b709.jpg?1783935077",
         "imageUrlBack": null
       },
       {
-        "name": "Ichor Wellspring",
-        "imageUrl": "https://cards.scryfall.io/normal/front/0/3/03c16dfb-7e7a-4372-a1e2-8eb06d890c5c.jpg?1783934708",
+        "name": "Great Furnace",
+        "imageUrl": "https://cards.scryfall.io/normal/front/1/a/1a666f1b-f62f-45f5-b5d1-33317578601a.jpg?1783942302",
         "imageUrlBack": null
       },
       {
-        "name": "Kappa Cannoneer",
-        "imageUrl": "https://cards.scryfall.io/normal/front/8/5/85a89077-b384-4fca-9d26-7297962c1541.jpg?1783923994",
+        "name": "Grim Monolith",
+        "imageUrl": "https://cards.scryfall.io/normal/front/9/d/9ddc9fe1-17c8-4e1d-aeb8-c4214e881280.jpg?1783946223",
         "imageUrlBack": null
       },
       {
-        "name": "Karakas",
-        "imageUrl": "https://cards.scryfall.io/normal/front/3/1/31d2422a-bb7d-4cdd-9aac-e5a936a4be3b.jpg?1783948023",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Ketria Triome",
-        "imageUrl": "https://cards.scryfall.io/normal/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.jpg?1783931001",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Krark-Clan Ironworks",
-        "imageUrl": "https://cards.scryfall.io/normal/front/c/6/c60174d6-1f9d-4870-b3db-34d6fcb3f6ab.jpg?1783944378",
+        "name": "Gruul Turf",
+        "imageUrl": "https://cards.scryfall.io/normal/front/8/3/8380f74f-aa76-42dc-9596-92d651e1c1f6.jpg?1783921750",
         "imageUrlBack": null
       },
       {
@@ -276,13 +60,93 @@
         "imageUrlBack": null
       },
       {
-        "name": "Mishra's Bauble",
-        "imageUrl": "https://cards.scryfall.io/normal/front/4/5/45bbbf9b-8fee-4c32-a513-02dac6ac8a39.jpg?1783930102",
+        "name": "Mountain",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
         "imageUrlBack": null
       },
       {
-        "name": "Pyrogoyf",
-        "imageUrl": "https://cards.scryfall.io/normal/front/f/a/fa87bf1e-2062-4983-b1c4-98bffea69a4c.jpg?1783911409",
+        "name": "Mountain",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Mountain",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Mountain",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Mountain",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Mountain",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Mountain",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/005a993c-5111-4364-9fba-75b3d94a8296.jpg?1783948526",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Mox Opal",
+        "imageUrl": "https://cards.scryfall.io/normal/front/6/b/6be9b1d5-9ab8-4adb-ba54-2c0117e842fa.jpg?1783941702",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Mutavault",
+        "imageUrl": "https://cards.scryfall.io/normal/front/8/c/8ca3c48b-f104-4292-9a4e-2ce87a65893c.jpg?1783942774",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Myr Battlesphere",
+        "imageUrl": "https://cards.scryfall.io/normal/front/e/e/ee943152-c0a5-41b5-9ee3-539b92018aca.jpg?1783938819",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Mystic Forge",
+        "imageUrl": "https://cards.scryfall.io/normal/front/1/0/109a6275-331e-4696-85ea-6f7a0a0f865e.jpg?1783912343",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Nexus of Becoming",
+        "imageUrl": "https://cards.scryfall.io/normal/front/b/0/b0f61742-522c-4b36-97db-41d0c412a072.jpg?1783911995",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Oni-Cult Anvil",
+        "imageUrl": "https://cards.scryfall.io/normal/front/c/2/c275470f-83d2-4341-9757-a570ec19a181.jpg?1783919672",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Pyrite Spellbomb",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/8/088c801d-381f-403b-aeb7-fbbfafee99bf.jpg?1783930099",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Raucous Theater",
+        "imageUrl": "https://cards.scryfall.io/normal/front/b/5/b598c93e-dae1-4d71-a9e4-917abf76d2d0.jpg?1783912823",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Retrofitter Foundry",
+        "imageUrl": "https://cards.scryfall.io/normal/front/5/d/5da578b8-19e6-4068-9336-e7cd33c585f1.jpg?1783934323",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Rishadan Port",
+        "imageUrl": "https://cards.scryfall.io/normal/front/4/7/477a1f53-5cdf-4b45-b584-2e36b31a3fdb.jpg?1783945906",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Savai Triome",
+        "imageUrl": "https://cards.scryfall.io/normal/front/7/4/748e6a61-9c1f-4225-9f04-e54002f63ac3.jpg?1783931000",
         "imageUrlBack": null
       },
       {
@@ -296,18 +160,18 @@
         "imageUrlBack": null
       },
       {
-        "name": "Smuggler's Copter",
-        "imageUrl": "https://cards.scryfall.io/normal/front/7/8/7832abb5-5107-4603-904e-491b221bd3e3.jpg?1783937147",
+        "name": "Shatterskull Smashing",
+        "imageUrl": "https://cards.scryfall.io/normal/front/b/c/bc7239ea-f8aa-4a6f-87bd-c35359635673.jpg?1783929355",
+        "imageUrlBack": "https://cards.scryfall.io/normal/back/b/c/bc7239ea-f8aa-4a6f-87bd-c35359635673.jpg?1783929355"
+      },
+      {
+        "name": "Skullclamp",
+        "imageUrl": "https://cards.scryfall.io/normal/front/5/5/55318397-de3c-47ea-a088-72a24df5c8fa.jpg?1783944419",
         "imageUrlBack": null
       },
       {
-        "name": "Tamiyo, Inquisitive Student",
-        "imageUrl": "https://cards.scryfall.io/normal/front/2/a/2a717b98-cdac-416d-bf6c-f6b6638e65d1.jpg?1791803860",
-        "imageUrlBack": "https://cards.scryfall.io/normal/back/2/a/2a717b98-cdac-416d-bf6c-f6b6638e65d1.jpg?1791803860"
-      },
-      {
-        "name": "Tangle Wire",
-        "imageUrl": "https://cards.scryfall.io/normal/front/a/d/ad62f313-8a8a-4ffa-ada2-b12b76288729.jpg?1783945806",
+        "name": "Sundering Titan",
+        "imageUrl": "https://cards.scryfall.io/normal/front/3/e/3e4bd552-e629-41a4-868f-d656187317b7.jpg?1783944418",
         "imageUrlBack": null
       },
       {
@@ -316,23 +180,18 @@
         "imageUrlBack": null
       },
       {
-        "name": "Ugin, Eye of the Storms",
-        "imageUrl": "https://cards.scryfall.io/normal/front/6/4/64a5d494-efa1-446b-bebe-2ad36e154376.jpg?1783907421",
+        "name": "Trash for Treasure",
+        "imageUrl": "https://cards.scryfall.io/normal/front/f/1/f1c031c7-656b-4bd5-9b59-c03420cc2399.jpg?1783937062",
         "imageUrlBack": null
       },
       {
-        "name": "Upheaval",
-        "imageUrl": "https://cards.scryfall.io/normal/front/9/e/9e201229-34a6-48c8-a07c-d8aefcf5f8a7.jpg?1792506288",
+        "name": "Ugin, the Spirit Dragon",
+        "imageUrl": "https://cards.scryfall.io/normal/front/4/1/411e8228-b594-4af8-8008-c6c8c815d254.jpg?1783933493",
         "imageUrlBack": null
       },
       {
-        "name": "Urza, Lord High Artificer",
-        "imageUrl": "https://cards.scryfall.io/normal/front/9/e/9e7fb3c0-5159-4d1f-8490-ce4c9a60f567.jpg?1783933135",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Voldaren Epicure",
-        "imageUrl": "https://cards.scryfall.io/normal/front/a/e/ae154e64-f626-45fb-bd52-840c1c27b2d3.jpg?1783924824",
+        "name": "Urza's Saga",
+        "imageUrl": "https://cards.scryfall.io/normal/front/2/1/2138dfbb-a4e3-49db-b908-95d0b2b7e82f.jpg?1783926742",
         "imageUrlBack": null
       },
       {
@@ -341,21 +200,157 @@
         "imageUrlBack": null
       },
       {
-        "name": "Wasteland",
-        "imageUrl": "https://cards.scryfall.io/normal/front/9/9/99ff731b-8399-40c8-b539-ba6ba5783771.jpg?1783946594",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Winter Orb",
-        "imageUrl": "https://cards.scryfall.io/normal/front/9/3/9359f60c-9a27-4e53-b35b-964a121a6fba.jpg?1783948660",
-        "imageUrlBack": null
-      },
-      {
-        "name": "Xander's Lounge",
-        "imageUrl": "https://cards.scryfall.io/normal/front/5/4/54f449ff-4025-465e-9ec5-a5cf42c4c9d3.jpg?1783923052",
+        "name": "Wurmcoil Engine",
+        "imageUrl": "https://cards.scryfall.io/normal/front/3/3/33672990-4860-4aa6-ac1b-f9da66f5da59.jpg?1783941691",
         "imageUrlBack": null
       }
     ]
   },
-  "generated_at": "2026-12-12T07:58:12.456523"
+  "deckB": {
+    "name": "Team cube draft - April 2025",
+    "drafter": "Dillon C",
+    "cards": [
+      {
+        "name": "Abrade",
+        "imageUrl": "https://cards.scryfall.io/normal/front/8/4/84319dfb-eaf7-4b98-8c4f-30f5e779591b.jpg?1783936033",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Archon of Cruelty",
+        "imageUrl": "https://cards.scryfall.io/normal/front/1/b/1be9d9a4-d7ee-4854-abc2-85cabf993ec9.jpg?1783926865",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Barrowgoyf",
+        "imageUrl": "https://cards.scryfall.io/normal/front/c/e/cea3b218-0e6e-443a-84f7-380f1021e8e1.jpg?1783911410",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Blood Crypt",
+        "imageUrl": "https://cards.scryfall.io/normal/front/1/7/1716b4dd-9045-462b-b053-72de450a8cde.jpg?1783927084",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Chaos Defiler",
+        "imageUrl": "https://cards.scryfall.io/normal/front/1/c/1c0f2873-5849-4cab-855a-2fbbc41dbb6c.jpg?1783920860",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Collector's Vault",
+        "imageUrl": "https://cards.scryfall.io/normal/front/9/6/967a4f27-8cd6-437d-8c05-8aedbc7ddc4b.jpg?1783915060",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Commercial District",
+        "imageUrl": "https://cards.scryfall.io/normal/front/b/f/bf220c06-3cce-4bdd-aa58-83940c223e9c.jpg?1783912825",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Damnation",
+        "imageUrl": "https://cards.scryfall.io/normal/front/7/f/7fc1d7db-11a3-4ff9-8d27-1fe401053080.jpg?1783928578",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Dance of the Dead",
+        "imageUrl": "https://cards.scryfall.io/normal/front/e/7/e7c53ba4-9956-4cd6-85ca-2d6b61a5127c.jpg?1783947505",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Dark Ritual",
+        "imageUrl": "https://cards.scryfall.io/normal/front/4/8/48cb9467-657e-453f-afc8-1bf7121570ad.jpg?1783948325",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Deep-Cavern Bat",
+        "imageUrl": "https://cards.scryfall.io/normal/front/6/9/69c68c95-b788-43b1-9f22-1b22c5a00b25.jpg?1783913780",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Den of the Bugbear",
+        "imageUrl": "https://cards.scryfall.io/normal/front/f/2/f231caf8-56c0-4719-a90d-5e5efbee3148.jpg?1783926435",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Emperor of Bones",
+        "imageUrl": "https://cards.scryfall.io/normal/front/d/f/df9d9075-2d1e-4848-b661-816d539e05eb.jpg?1783911281",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Entomb",
+        "imageUrl": "https://cards.scryfall.io/normal/front/5/d/5dba0068-c63f-4699-b630-a56b26ad8239.jpg?1783937600",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Etali, Primal Conqueror",
+        "imageUrl": "https://cards.scryfall.io/normal/front/9/5/95c14c4d-6c16-4826-8d93-d89ad04aee09.jpg?1783916997",
+        "imageUrlBack": "https://cards.scryfall.io/normal/back/9/5/95c14c4d-6c16-4826-8d93-d89ad04aee09.jpg?1783916997"
+      },
+      {
+        "name": "Firestorm",
+        "imageUrl": "https://cards.scryfall.io/normal/front/e/6/e674aa8a-668a-4345-95ee-73a0b87bbcb1.jpg?1783946726",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Flame Slash",
+        "imageUrl": "https://cards.scryfall.io/normal/front/0/0/006d2bf1-20f7-4b09-8d98-8233d91682bd.jpg?1783941976",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Grave Titan",
+        "imageUrl": "https://cards.scryfall.io/normal/front/5/f/5fa6d385-6b8e-45ad-83dc-b477799c05a5.jpg?1783941816",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Inti, Seneschal of the Sun",
+        "imageUrl": "https://cards.scryfall.io/normal/front/f/a/fa7a55aa-ae61-4933-b7a4-dcc55dac6fcd.jpg?1783913759",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Lightning Bolt",
+        "imageUrl": "https://cards.scryfall.io/normal/front/9/5/9521375e-0bc1-45ef-b513-6d332a25f9d2.jpg?1783947826",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Minsc & Boo, Timeless Heroes",
+        "imageUrl": "https://cards.scryfall.io/normal/front/9/2/928036c9-11b8-493e-b9f2-8fbd3487cd19.jpg?1796038415",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Raucous Theater",
+        "imageUrl": "https://cards.scryfall.io/normal/front/b/5/b598c93e-dae1-4d71-a9e4-917abf76d2d0.jpg?1783912823",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Reanimate",
+        "imageUrl": "https://cards.scryfall.io/normal/front/a/e/ae1ef31c-8ca5-444c-8f39-e1d1827318f5.jpg?1783946636",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Recurring Nightmare",
+        "imageUrl": "https://cards.scryfall.io/normal/front/c/8/c8173030-1c33-417c-b8e9-79231b6a85a7.jpg?1783946516",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Scrapwork Mutt",
+        "imageUrl": "https://cards.scryfall.io/normal/front/4/7/4742800a-4872-4c2d-b884-01e0ba16950c.jpg?1783920056",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Sheoldred, the Apocalypse",
+        "imageUrl": "https://cards.scryfall.io/normal/front/a/9/a9494e5f-bfd2-45b0-b324-fd1407d9b644.jpg?1783921221",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Unmarked Grave",
+        "imageUrl": "https://cards.scryfall.io/normal/front/4/9/492b368b-de32-45c1-8459-238aae54f9fc.jpg?1783926852",
+        "imageUrlBack": null
+      },
+      {
+        "name": "Ziatora's Proving Ground",
+        "imageUrl": "https://cards.scryfall.io/normal/front/7/5/75fdce80-e338-4a50-bdc6-786511feaeef.jpg?1783923052",
+        "imageUrlBack": null
+      }
+    ]
+  },
+  "generated_at": "2026-12-18T20:16:25.555188"
 }

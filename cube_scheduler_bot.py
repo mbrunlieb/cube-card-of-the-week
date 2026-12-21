@@ -198,10 +198,12 @@ class CubeBot(commands.Bot):
             if date_raw != "none":
                 self.state["cube_date"] = datetime.strptime(
                     date_raw, "%Y-%m-%d"
-                ).replace(tzinfo=timezone.utc)
+                ).replace(hour=18, tzinfo=timezone.utc)
 
-            label_raw = parts.get("label", "none")
-            self.state["cube_date_label"] = label_raw if label_raw != "none" else None
+            # Rebuild the label from the date: the topic is split on spaces, so
+            # the saved label ("Saturday, October 18") can't be read back whole.
+            if self.state["cube_date"]:
+                self.state["cube_date_label"] = self.answer_label(self.state["cube_date"])
 
             # Confirmed IDs = current role holders
             guild = self.get_guild(GUILD_ID)
@@ -272,6 +274,11 @@ class CubeBot(commands.Bot):
     def date_label(dt: datetime) -> str:
         """'Saturday, October 4' — Linux-safe, strips leading zero on day."""
         return dt.strftime("%-d %B %Y")  # used internally; display label separate
+
+    @staticmethod
+    def answer_label(dt: datetime) -> str:
+        """'Saturday, October 4' — same format as the poll answers."""
+        return dt.strftime("%A, %B %-d")
 
     # ── Poll posting ──────────────────────────────────────────────────────────
 
@@ -442,6 +449,105 @@ class CubeBot(commands.Bot):
         except Exception as exc:
             print(f"⚠️  Could not update embed: {exc}")
 
+    # ── Manual date change ────────────────────────────────────────────────────
+
+    async def find_poll_voters(self, label: str) -> list[discord.Member] | None:
+        """Members who voted for `label` in the most recent poll offering it.
+        None if no poll in recent channel history offered that date."""
+        channel = self.get_channel(SCHEDULING_CHANNEL_ID)
+        guild   = self.get_guild(GUILD_ID)
+        async for msg in channel.history(limit=500):
+            if msg.author.id != self.user.id or not msg.poll:
+                continue
+            answer = next((a for a in msg.poll.answers if a.text == label), None)
+            if not answer:
+                continue
+            members: list[discord.Member] = []
+            async for user in answer.voters():
+                member = guild.get_member(user.id)
+                if not member:
+                    try:
+                        member = await guild.fetch_member(user.id)
+                    except discord.NotFound:
+                        continue
+                members.append(member)
+            return members
+        return None
+
+    async def change_cube_date(self, new_date: datetime) -> str:
+        """Move the cube to new_date and give the role to that date's poll voters.
+        If the date wasn't in a poll (or got no votes), current holders keep it.
+        Returns a summary for the admin."""
+        channel   = self.get_channel(SCHEDULING_CHANNEL_ID)
+        guild     = self.get_guild(GUILD_ID)
+        role      = await self.get_cube_role(guild)
+        old_label = self.state.get("cube_date_label")
+        new_label = self.answer_label(new_date)
+
+        # Read votes first, so a failure here leaves everything untouched
+        voters  = await self.find_poll_voters(new_label)
+        removed: list[discord.Member] = []
+        failed:  list[discord.Member] = []
+        if voters:
+            voter_ids = {m.id for m in voters}
+            for member in list(role.members):
+                if member.id not in voter_ids:
+                    try:
+                        await member.remove_roles(role)
+                        removed.append(member)
+                    except discord.Forbidden:
+                        failed.append(member)
+            for member in voters:
+                if role not in member.roles:
+                    try:
+                        await member.add_roles(role)
+                    except discord.Forbidden:
+                        failed.append(member)
+            self.state["confirmed_ids"] = voter_ids
+        else:
+            self.state["confirmed_ids"] = {m.id for m in role.members}
+        self.state["dropped_ids"] = set()
+
+        self.state["cube_date"]       = new_date
+        self.state["cube_date_label"] = new_label
+        # The announcement below already pings the role, so only re-arm the
+        # 1-week reminder if the new date is more than a week out.
+        self.state["week_ping_sent"] = (
+            (new_date - datetime.now(timezone.utc)).days <= 7
+        )
+
+        # Update the old post, then put a fresh one (with buttons) at the bottom
+        await self.update_confirmation_embed(channel)
+        moved = f" from **{old_label}**" if old_label and old_label != new_label else ""
+        text = f"📣  {role.mention} — **the next cube has moved**{moved} to **{new_label}**!\n"
+        if voters:
+            text += ("Everyone who voted for this date in the poll is signed up. "
+                     "Drop if it no longer works, or join if it does!")
+        else:
+            text += "Please drop if the new date doesn't work, or join if it does!"
+        if removed:
+            text += ("\n\n" + " ".join(m.mention for m in removed)
+                     + " — you were in for the old date but didn't vote for this one. "
+                       "Hit **Join** if you can make it!")
+        count = len(self.state["confirmed_ids"])
+        msg = await channel.send(
+            content=text,
+            embed=self._build_embed(new_label, count, role),
+            view=ConfirmationView(bot_ref=self),
+        )
+        self.state["confirmation_message_id"] = msg.id
+        await self.save_state()
+        print(f"✏️  Cube date changed to {new_label} | {count} players")
+
+        summary = f"✅  Cube moved to **{new_label}** with **{count}** players."
+        if not voters:
+            summary += ("\n⚠️  I found no poll votes for that date, so the "
+                        "role was left as it was.")
+        if failed:
+            summary += ("\n⚠️  Couldn't update the role for: "
+                        + ", ".join(m.display_name for m in failed))
+        return summary
+
     # ── 1-week ping ───────────────────────────────────────────────────────────
 
     async def send_week_ping(self):
@@ -590,6 +696,37 @@ async def cmd_poll_now(interaction: discord.Interaction, duration_days: int = 3)
               "(options must fall after the poll closes). "
               "Try a shorter duration_days."), ephemeral=True
     )
+
+
+@bot.tree.command(name="cube-set-date",
+                  description="Move the cube to a new date and re-assign the role from poll votes",
+                  guild=guild_obj)
+@app_commands.describe(date="New cube date as YYYY-MM-DD, e.g. 2027-01-16")
+@app_commands.checks.has_permissions(administrator=True)
+async def cmd_set_date(interaction: discord.Interaction, date: str):
+    if bot.state["poll_message_id"]:
+        await interaction.response.send_message(
+            "❌  A poll is still active. Wait for its results to post first.",
+            ephemeral=True
+        )
+        return
+    try:
+        new_date = datetime.strptime(date.strip(), "%Y-%m-%d").replace(
+            hour=18, tzinfo=timezone.utc
+        )
+    except ValueError:
+        await interaction.response.send_message(
+            "❌  Use the format `YYYY-MM-DD`, e.g. `2027-01-16`.", ephemeral=True
+        )
+        return
+    if new_date < datetime.now(timezone.utc):
+        await interaction.response.send_message(
+            "❌  That date is in the past.", ephemeral=True
+        )
+        return
+    await interaction.response.defer(ephemeral=True)
+    summary = await bot.change_cube_date(new_date)
+    await interaction.followup.send(summary, ephemeral=True)
 
 
 @bot.tree.command(name="cube-ping", description="Manually send the 1-week confirmation ping",

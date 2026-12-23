@@ -157,7 +157,7 @@ class PickupGames:
     def register(self):
         """Call from setup_hook: adds the buttons, commands and expiry timer."""
         self.bot.add_view(PanelView(self))
-        self.bot.add_view(JoinView(self, "I'm in", "🎮"))
+        self.bot.add_view(JoinView(self, "I'm in", "📖"))
         self.bot.add_view(HoursView(self))
         guild = discord.Object(id=self.guild_id)
 
@@ -215,7 +215,7 @@ class PickupGames:
                 for message in await channel.pins():
                     if self._is_panel(message) and channel.id not in self.panels:
                         panel = self._adopt(message)
-                        print(f"🎮  Found pickup panel in #{channel.name}")
+                        print(f"📖  Found pickup panel in #{channel.name}")
                         await self._find_copy(panel)
                         if not getattr(channel, "archived", False):
                             async with panel.lock:   # apply any new text or buttons
@@ -361,7 +361,7 @@ class PickupGames:
                             for u, (_, until) in panel.queue.items()):
             await self.handle_join(interaction)
             return
-        text = "🎮 How long are you around?"
+        text = "📖 How long are you around?"
         if user_id in panel.queue:
             text = (f"You're already in the queue until <t:{panel.queue[user_id][1]}:t>. "
                     "Want to change how long you're around?")
@@ -422,7 +422,7 @@ class PickupGames:
             if message:
                 try:
                     await message.edit(
-                        content=f"🎮 <@{user_id}> is looking for a pickup game "
+                        content=f"📖 <@{user_id}> is looking for a pickup game "
                                 f"until <t:{until}:t>. Anyone in?",
                         allowed_mentions=discord.AllowedMentions.none())
                 except discord.HTTPException:
@@ -431,7 +431,7 @@ class PickupGames:
 
         panel.queue[user_id] = (now, until)
         await self._refresh(panel)
-        reply = (f"🎮 You're in the queue until <t:{until}:t>. "
+        reply = (f"📖 You're in the queue until <t:{until}:t>. "
                  f"I'll tag you when someone else wants to play. {panel.newest.jump_url}")
         try:
             if await self._announce(panel, user_id, until):

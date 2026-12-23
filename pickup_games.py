@@ -74,7 +74,7 @@ class Panel:
             name="How it works",
             value=(
                 "**🔮 Looking to play**: join and pick how long you're around\n"
-                "**🚪 Leave queue**: changed your mind\n"
+                "**🚪 Leave queue**: gotta go\n"
                 "**🔔 Notify me**: get pinged when someone wants a game "
                 "(click again to turn off)\n\n"
                 "When two people are waiting, I'll tag you both. "

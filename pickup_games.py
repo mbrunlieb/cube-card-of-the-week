@@ -53,7 +53,7 @@ class Panel:
                 for u, (s, e) in self.queue.items()
             )
         else:
-            waiting = "*Nobody's waiting right now. Be the first!*"
+            waiting = "*Nobody's waiting right now.*"
         embed = discord.Embed(
             title=PANEL_TITLE,
             description=f"**Looking to play right now**\n{waiting}",
@@ -62,7 +62,7 @@ class Panel:
         embed.add_field(
             name="How it works",
             value=(
-                "**🎮 Looking to play**: join and pick how long you're around\n"
+                "**🔮 Looking to play**: join and pick how long you're around\n"
                 "**🚪 Leave queue**: changed your mind\n"
                 "**🔔 Notify me**: get pinged when someone wants a game "
                 "(click again to turn off)\n\n"
@@ -82,7 +82,7 @@ class PanelView(discord.ui.View):
         super().__init__(timeout=None)
         self.games = games
 
-    @discord.ui.button(label="Looking to play", emoji="🎮",
+    @discord.ui.button(label="Looking to play", emoji="🔮",
                        style=discord.ButtonStyle.success, custom_id="pickup_pick")
     async def pick(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.games.handle_pick(interaction)

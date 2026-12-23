@@ -20,6 +20,8 @@ import discord
 from discord.ext import commands, tasks
 from discord import app_commands
 
+from pickup_games import PickupGames
+
 # ── Config ────────────────────────────────────────────────────────────────────
 
 BOT_TOKEN             = os.environ["DISCORD_BOT_TOKEN"]
@@ -141,6 +143,8 @@ class CubeBot(commands.Bot):
     async def setup_hook(self):
         # Register the persistent view BEFORE syncing commands
         self.add_view(ConfirmationView(bot_ref=self))
+        self.pickup = PickupGames(self, GUILD_ID)   # /lfg queue, see pickup_games.py
+        self.pickup.register()
         self.daily_task.start()
 
     async def on_ready(self):
@@ -150,6 +154,7 @@ class CubeBot(commands.Bot):
         self.tree.copy_global_to(guild=guild_obj)
         await self.tree.sync(guild=guild_obj)
         await self.recover_state()
+        await self.pickup.recover()
 
     # ── State persistence (channel topic as key-value store) ─────────────────
 

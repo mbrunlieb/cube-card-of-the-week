@@ -26,7 +26,7 @@ DEFAULT_HOURS = 2
 HOUR_CHOICES  = (1, 2, 4, 8)   # offered by the "Looking to play" button
 PING_COOLDOWN = 60 * 60          # seconds between pings of the notify role
 ROLE_NAME     = "Pickup Games"
-PANEL_TITLE   = "🎮  Pickup Games"
+PANEL_TITLE   = "🔮  Pickup Games"
 
 # One waiting player per line; this is also how the queue is read back.
 ENTRY_RE = re.compile(r"<@(\d+)> · since <t:(\d+):R> · until <t:(\d+):t>")

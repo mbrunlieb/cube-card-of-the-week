@@ -12,6 +12,9 @@ bot tags both in a new message and takes them out of the queue.
 The queue is stored in the panel post itself, so it survives restarts. On
 startup the bot finds its panels by looking at pinned messages, so keep the
 panel pinned.
+
+When chat buries the panel, the bot posts a live copy at the bottom and removes
+the previous copy. The pinned original stays where it is.
 """
 
 import asyncio
@@ -25,6 +28,8 @@ from discord.ext import tasks
 DEFAULT_HOURS = 2
 HOUR_CHOICES  = (1, 2, 4, 8)   # offered by the "Looking to play" button
 PING_COOLDOWN = 60 * 60          # seconds between pings of the notify role
+BUMP_AFTER    = 10               # repost once this many messages bury the panel...
+BUMP_EVERY    = 60 * 60          # ...but at most once per this many seconds
 ROLE_NAME     = "Pickup Games"
 PANEL_TITLE   = "🔮  Pickup Games"
 
@@ -37,10 +42,16 @@ class Panel:
 
     def __init__(self, message: discord.Message):
         self.message = message
+        self.copy: discord.Message | None = None      # newest repost, if any
+        self.buried = 0                               # messages since the newest one
         self.queue: dict[int, tuple[int, int]] = {}   # user id -> (since, until)
         self.lock = asyncio.Lock()
         self.last_ping = 0.0
         self.announcements: dict[int, discord.Message] = {}  # user id -> post
+
+    @property
+    def newest(self) -> discord.Message:
+        return self.copy or self.message
 
     def load(self):
         text = self.message.embeds[0].description or ""
@@ -141,6 +152,7 @@ class PickupGames:
         self.bot = bot
         self.guild_id = guild_id
         self.panels: dict[int, Panel] = {}   # channel id -> Panel
+        self.recovered = False
 
     def register(self):
         """Call from setup_hook: adds the buttons, commands and expiry timer."""
@@ -164,6 +176,7 @@ class PickupGames:
         async def pickup_setup(interaction: discord.Interaction):
             await self.handle_setup(interaction)
 
+        self.bot.add_listener(self.count_message, "on_message")
         self.expire_loop.start()
 
     # ── Finding panels ────────────────────────────────────────────────────────
@@ -203,18 +216,40 @@ class PickupGames:
                     if self._is_panel(message) and channel.id not in self.panels:
                         panel = self._adopt(message)
                         print(f"🎮  Found pickup panel in #{channel.name}")
+                        await self._find_copy(panel)
                         if not getattr(channel, "archived", False):
                             async with panel.lock:   # apply any new text or buttons
                                 await self._refresh(panel)
             except discord.HTTPException as exc:
                 print(f"⚠️  Could not read pins in #{channel.name}: {exc}")
+        self.recovered = True
+
+    async def _find_copy(self, panel: Panel):
+        """After a restart, find the latest repost and how buried it is."""
+        seen, buried = 0, None
+        async for message in panel.message.channel.history(limit=200):
+            if not self._is_panel(message):
+                seen += 1
+                continue
+            if buried is None:
+                buried = seen
+            if message.id == panel.message.id:
+                break
+            if panel.copy is None:
+                panel.copy = message
+            else:
+                await self._delete(message)   # leftover older copy
+        panel.buried = seen if buried is None else buried
 
     def _panel_for(self, interaction: discord.Interaction) -> Panel | None:
         """This channel's panel, else the only panel this member can see."""
         panel = self.panels.get(interaction.channel_id)
         if panel:
             return panel
-        if self._is_panel(interaction.message):   # clicked before recover() found it
+        # Clicked before recover() found it. A repost isn't the pinned original, so
+        # only trust an unpinned one if recover() has finished without a match.
+        if self._is_panel(interaction.message) and (
+                interaction.message.pinned or self.recovered):
             return self._adopt(interaction.message)
         visible = [
             p for p in self.panels.values()
@@ -247,6 +282,37 @@ class PickupGames:
             print("⚠️  Pickup panel was deleted; run /pickup-setup to post a new one.")
         except discord.HTTPException as exc:
             print(f"⚠️  Could not update pickup panel: {exc}")
+        if panel.copy:
+            try:
+                await panel.copy.edit(embed=panel.embed(), view=PanelView(self))
+            except discord.NotFound:
+                panel.copy = None
+            except discord.HTTPException as exc:
+                print(f"⚠️  Could not update pickup panel copy: {exc}")
+
+    @staticmethod
+    async def _delete(message: discord.Message):
+        try:
+            await message.delete()
+        except discord.HTTPException:
+            pass
+
+    async def _bump(self, panel: Panel):
+        """Post a fresh copy at the bottom if chat has buried the panel."""
+        if (panel.buried < BUMP_AFTER
+                or time.time() - panel.newest.created_at.timestamp() < BUMP_EVERY):
+            return
+        panel.buried = 0
+        old = panel.copy
+        panel.copy = await panel.message.channel.send(
+            embed=panel.embed(), view=PanelView(self), silent=True)
+        if old:
+            await self._delete(old)
+
+    async def count_message(self, message: discord.Message):
+        panel = self.panels.get(message.channel.id)
+        if panel and not self._is_panel(message):
+            panel.buried += 1
 
     async def _close_announcement(self, panel: Panel, user_id: int, text: str):
         """Retire a "X wants a game" post so it doesn't look current."""
@@ -366,7 +432,7 @@ class PickupGames:
         panel.queue[user_id] = (now, until)
         await self._refresh(panel)
         reply = (f"🎮 You're in the queue until <t:{until}:t>. "
-                 f"I'll tag you when someone else wants to play. {panel.message.jump_url}")
+                 f"I'll tag you when someone else wants to play. {panel.newest.jump_url}")
         try:
             if await self._announce(panel, user_id, until):
                 reply += "\nI've pinged everyone who asked to be notified."
@@ -442,10 +508,9 @@ class PickupGames:
             self.panels[channel.id] = panel
             await self._refresh(panel)
             if old:
-                try:
-                    await old.message.delete()
-                except discord.HTTPException:
-                    pass
+                await self._delete(old.message)
+                if old.copy:
+                    await self._delete(old.copy)
 
         text = "✅  Pickup panel posted."
         try:
@@ -465,6 +530,7 @@ class PickupGames:
                 async with panel.lock:
                     if await self._expire(panel):
                         await self._refresh(panel)
+                    await self._bump(panel)
             except Exception as exc:   # never let one error stop the timer
                 print(f"⚠️  Pickup expiry failed: {exc}")
 

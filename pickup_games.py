@@ -182,9 +182,12 @@ class PickupGames:
     # ── Finding panels ────────────────────────────────────────────────────────
 
     def _is_panel(self, message) -> bool:
+        # Recognized by its Notify button, so titles and emoji are safe to edit.
         return bool(
-            message and message.author.id == self.bot.user.id
-            and message.embeds and message.embeds[0].title == PANEL_TITLE
+            message and message.author.id == self.bot.user.id and message.embeds
+            and any(getattr(button, "custom_id", None) == "pickup_notify"
+                    for row in message.components
+                    for button in getattr(row, "children", []))
         )
 
     def _adopt(self, message: discord.Message) -> Panel:
@@ -217,12 +220,15 @@ class PickupGames:
                         panel = self._adopt(message)
                         print(f"🎮  Found pickup panel in #{channel.name}")
                         await self._find_copy(panel)
+                        print(f"    {panel.buried} messages below it")
                         if not getattr(channel, "archived", False):
                             async with panel.lock:   # apply any new text or buttons
                                 await self._refresh(panel)
-            except discord.HTTPException as exc:
+            except Exception as exc:   # one bad channel shouldn't stop the search
                 print(f"⚠️  Could not read pins in #{channel.name}: {exc}")
         self.recovered = True
+        if not self.panels:
+            print("ℹ️  No pinned pickup panel found. Pin it, or run /pickup-setup.")
 
     async def _find_copy(self, panel: Panel):
         """After a restart, find the latest repost and how buried it is."""
@@ -306,6 +312,7 @@ class PickupGames:
         old = panel.copy
         panel.copy = await panel.message.channel.send(
             embed=panel.embed(), view=PanelView(self), silent=True)
+        print("🎮  Reposted the pickup panel")
         if old:
             await self._delete(old)
 

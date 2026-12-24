@@ -15,12 +15,22 @@ panel pinned.
 
 When chat buries the panel, the bot posts a live copy at the bottom and removes
 the previous copy. The pinned original stays where it is.
+
+After joining, players are privately offered a random Roto deck. Decks are read
+live from the Decklists tab of the Roto tracker sheet, which must stay viewable
+by anyone with the link. Set ROTO_SHEET_ID in Railway to turn this on. Keep the ID
+out of this file: the repo is public and anyone with the link can edit the sheet.
 """
 
 import asyncio
+import csv
+import io
+import os
+import random
 import re
 import time
 
+import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import tasks
@@ -32,6 +42,11 @@ BUMP_AFTER    = 10               # repost once this many messages bury the panel
 BUMP_EVERY    = 60 * 60          # ...but at most once per this many seconds
 ROLE_NAME     = "Pickup Games"
 PANEL_TITLE   = "🔮  Pickup Games"
+
+# The Decklists tab of the Roto tracker: one deck per column, owner in the top row.
+DECK_SHEET_ID  = os.environ.get("ROTO_SHEET_ID", "").strip()   # blank = no deck rolls
+DECK_SHEET_GID = "1902819900"
+DECK_HOLD      = 2 * 60 * 60     # don't give out a deck someone else rolled this recently
 
 # One waiting player per line; this is also how the queue is read back.
 ENTRY_RE = re.compile(r"<@(\d+)> · since <t:(\d+):R> · until <t:(\d+):t>")
@@ -85,6 +100,43 @@ class Panel:
         return embed
 
 
+# ── Roto decks ────────────────────────────────────────────────────────────────
+
+def clean_card(text: str) -> str:
+    """'1x Entomb (DMR) 82' -> '1 Entomb', 'Mox Pearl' -> '1 Mox Pearl'."""
+    text = re.sub(r"\s+\([A-Z0-9]{2,6}\)(\s+\S+)?$", "", text.strip())
+    match = re.match(r"(\d+)\s*x?\s+(.+)", text)
+    return f"{match[1]} {match[2]}" if match else f"1 {text}"
+
+
+def parse_decks(text: str) -> list[tuple[str, list[str], list[str]]]:
+    """Read the Decklists tab (as CSV) into (owner, mainboard, sideboard)."""
+    rows = list(csv.reader(io.StringIO(text)))
+    if not rows:
+        return []
+    labels = [row[0].strip().lower() if row else "" for row in rows]
+    split = next((i for i, x in enumerate(labels) if x.startswith("sideboard")), len(rows))
+    decks = []
+    for col, owner in enumerate(rows[0]):
+        if col == 0 or not owner.strip():
+            continue
+        main, side = (
+            [clean_card(row[col]) for row in part
+             if col < len(row) and row[col].strip()
+             and row[col].strip().lower().rstrip(":") not in ("sideboard", "maindeck")]
+            for part in (rows[1:split], rows[split:])
+        )
+        if main:
+            decks.append((owner.strip(), main, side))
+    return decks
+
+
+def deck_file(owner: str, main: list[str], side: list[str]) -> discord.File:
+    text = "\n".join(main) + ("\n\nSideboard\n" + "\n".join(side) if side else "") + "\n"
+    name = re.sub(r"\W+", "_", owner).strip("_") or "roto"
+    return discord.File(io.BytesIO(text.encode("utf-8")), filename=f"{name}_deck.txt")
+
+
 # ── Buttons ───────────────────────────────────────────────────────────────────
 # Fixed custom_ids + timeout=None, so buttons on old posts survive restarts.
 
@@ -109,8 +161,24 @@ class PanelView(discord.ui.View):
         await self.games.handle_notify(interaction)
 
 
+class RollButton(discord.ui.Button):
+    def __init__(self, label: str = "Roll for a Roto deck"):
+        super().__init__(label=label, emoji="🎲", style=discord.ButtonStyle.primary,
+                         custom_id="pickup_roll")
+
+    async def callback(self, interaction: discord.Interaction):
+        await self.view.games.handle_roll(interaction)
+
+
+class RollView(discord.ui.View):
+    def __init__(self, games: "PickupGames", label: str = "Roll for a Roto deck"):
+        super().__init__(timeout=None)
+        self.games = games
+        self.add_item(RollButton(label))
+
+
 class JoinView(discord.ui.View):
-    """Single join button, for "X wants a game" posts and match posts."""
+    """Join button, for "X wants a game" posts and match posts."""
 
     def __init__(self, games: "PickupGames", label: str, emoji: str):
         super().__init__(timeout=None)
@@ -153,12 +221,15 @@ class PickupGames:
         self.guild_id = guild_id
         self.panels: dict[int, Panel] = {}   # channel id -> Panel
         self.recovered = False
+        self.decks: list = []                             # last good read of the sheet
+        self.rolls: dict[int, tuple[str, float]] = {}     # user id -> (owner, when)
 
     def register(self):
         """Call from setup_hook: adds the buttons, commands and expiry timer."""
         self.bot.add_view(PanelView(self))
         self.bot.add_view(JoinView(self, "I'm in", "🎮"))
         self.bot.add_view(HoursView(self))
+        self.bot.add_view(RollView(self))
         guild = discord.Object(id=self.guild_id)
 
         @self.bot.tree.command(name="lfg", guild=guild,
@@ -198,6 +269,10 @@ class PickupGames:
 
     async def recover(self):
         """Call from on_ready: find pinned panels again after a restart."""
+        if DECK_SHEET_ID:
+            print(f"🎲  Roto decks loaded: {len(await self._load_decks())}")
+        else:
+            print("ℹ️  ROTO_SHEET_ID isn't set, so deck rolls are off.")
         guild = self.bot.get_guild(self.guild_id)
         if not guild:
             return
@@ -385,16 +460,20 @@ class PickupGames:
             await self._no_panel(interaction)
             return
         user_id = interaction.user.id
+        view = RollView(self) if DECK_SHEET_ID else None
         try:
             async with panel.lock:
                 reply = await self._join(panel, user_id, hours)
+            if DECK_SHEET_ID:
+                reply += "\n\n🎲 **Want to play a random Roto deck?** Roll for one below."
         except discord.HTTPException as exc:
             print(f"⚠️  Pickup join failed: {exc}")
             reply = "⚠️  I couldn't post in the pickup channel. Let an admin know."
         if from_picker:
-            await interaction.edit_original_response(content=reply, view=None)
+            await interaction.edit_original_response(content=reply, view=view)
         else:
-            await interaction.followup.send(reply, ephemeral=True)
+            await interaction.followup.send(
+                reply, ephemeral=True, **({"view": view} if view else {}))
 
     async def _join(self, panel: Panel, user_id: int, hours: float) -> str:
         await self._expire(panel)
@@ -403,6 +482,9 @@ class PickupGames:
         opponent = next((u for u in panel.queue if u != user_id), None)
 
         if opponent:
+            view = JoinView(self, "Requeue", "🔁")
+            if DECK_SHEET_ID:
+                view.add_item(RollButton())
             # Post first: if this fails, nobody loses their place in the queue.
             match = await panel.message.channel.send(
                 content=(
@@ -410,7 +492,7 @@ class PickupGames:
                     "for a pickup game. Work out the details here, and have fun!\n"
                     "-# Fell through? Hit Requeue to get back in line."
                 ),
-                view=JoinView(self, "Requeue", "🔁"),
+                view=view,
                 allowed_mentions=discord.AllowedMentions(
                     everyone=False, roles=False,
                     users=[discord.Object(opponent), discord.Object(user_id)]),
@@ -464,6 +546,58 @@ class PickupGames:
         await interaction.followup.send(
             "You've left the queue. 👋" if was_in else "You're not in the queue.",
             ephemeral=True)
+
+    async def _load_decks(self) -> list:
+        """Read the sheet fresh so deck edits show up; fall back to the last copy."""
+        url = (f"https://docs.google.com/spreadsheets/d/{DECK_SHEET_ID}"
+               f"/export?format=csv&gid={DECK_SHEET_GID}")
+        try:
+            timeout = aiohttp.ClientTimeout(total=15)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.get(url) as response:
+                    response.raise_for_status()
+                    if "csv" not in response.headers.get("Content-Type", ""):
+                        raise ValueError("got a web page, so the sheet may not be shared")
+                    decks = parse_decks(await response.text(encoding="utf-8"))
+            if decks:
+                self.decks = decks
+        except Exception as exc:
+            print(f"⚠️  Could not read Roto decks: {exc!r}")
+        return self.decks
+
+    async def handle_roll(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        decks = await self._load_decks()
+        if not decks:
+            await interaction.followup.send(
+                "⚠️  I couldn't read the Roto decklists. Try again in a minute.",
+                ephemeral=True)
+            return
+        # Skip decks other people just rolled, so opponents don't get the same one.
+        cutoff = time.time() - DECK_HOLD
+        taken = {owner for user, (owner, when) in self.rolls.items()
+                 if user != interaction.user.id and when > cutoff}
+        numbers = [i for i, deck in enumerate(decks) if deck[0] not in taken]
+        pick = random.choice(numbers or range(len(decks)))
+        owner, main, side = decks[pick]
+        self.rolls[interaction.user.id] = (owner, time.time())
+
+        # "Tim (NCR)" -> "Tim's deck (NCR)"
+        name, _, team = owner.partition(" (")
+        title = discord.utils.escape_markdown(f"{name}'s deck" + (f" ({team}" if team else ""))
+        text = (f"🎲 You rolled **{pick + 1}** (out of {len(decks)}). "
+                f"You'll be playing **{title}**!")
+        options = dict(view=RollView(self, "Roll again"), ephemeral=True,
+                       allowed_mentions=discord.AllowedMentions.none())
+        try:
+            await interaction.followup.send(
+                text, file=deck_file(owner, main, side), **options)
+        except discord.HTTPException as exc:
+            print(f"⚠️  Could not attach decklist: {exc}")
+            await interaction.followup.send(
+                f"{text}\nI couldn't attach the list, but it's in the Decklists tab: "
+                f"<https://docs.google.com/spreadsheets/d/{DECK_SHEET_ID}/edit"
+                f"#gid={DECK_SHEET_GID}>", **options)
 
     async def handle_notify(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True, thinking=True)

@@ -227,7 +227,7 @@ class PickupGames:
     def register(self):
         """Call from setup_hook: adds the buttons, commands and expiry timer."""
         self.bot.add_view(PanelView(self))
-        self.bot.add_view(JoinView(self, "I'm in", "🎮"))
+        self.bot.add_view(JoinView(self, "I'm in", "🔮"))
         self.bot.add_view(HoursView(self))
         self.bot.add_view(RollView(self))
         guild = discord.Object(id=self.guild_id)
@@ -293,7 +293,7 @@ class PickupGames:
                 for message in await channel.pins():
                     if self._is_panel(message) and channel.id not in self.panels:
                         panel = self._adopt(message)
-                        print(f"🎮  Found pickup panel in #{channel.name}")
+                        print(f"🔮  Found pickup panel in #{channel.name}")
                         await self._find_copy(panel)
                         print(f"    {panel.buried} messages below it")
                         if not getattr(channel, "archived", False):
@@ -387,7 +387,7 @@ class PickupGames:
         old = panel.copy
         panel.copy = await panel.message.channel.send(
             embed=panel.embed(), view=PanelView(self), silent=True)
-        print("🎮  Reposted the pickup panel")
+        print("🔮  Reposted the pickup panel")
         if old:
             await self._delete(old)
 
@@ -423,8 +423,8 @@ class PickupGames:
                     and time.time() - panel.last_ping >= PING_COOLDOWN)
         message = await channel.send(
             content=(f"{role.mention} " if ping else "")
-            + f"🎮 <@{user_id}> is looking for a pickup game until <t:{until}:t>. Anyone in?",
-            view=JoinView(self, "I'm in", "🎮"),
+            + f"🔮 <@{user_id}> is looking for a pickup game until <t:{until}:t>. Anyone in?",
+            view=JoinView(self, "I'm in", "🔮"),
             allowed_mentions=discord.AllowedMentions(
                 everyone=False, users=False, roles=[role] if ping else False),
         )
@@ -443,7 +443,7 @@ class PickupGames:
                             for u, (_, until) in panel.queue.items()):
             await self.handle_join(interaction)
             return
-        text = "🎮 How long are you around?"
+        text = "🔮 How long are you around?"
         if user_id in panel.queue:
             text = (f"You're already in the queue until <t:{panel.queue[user_id][1]}:t>. "
                     "Want to change how long you're around?")
@@ -465,7 +465,8 @@ class PickupGames:
             async with panel.lock:
                 reply = await self._join(panel, user_id, hours)
             if DECK_SHEET_ID:
-                reply += "\n\n🎲 **Want to play a random Roto deck?** Roll for one below."
+                reply += ("\n\n🎲 **Want to play a random Roto deck?** Roll below, "
+                          "and I'll post what you got in the pickup channel.")
         except discord.HTTPException as exc:
             print(f"⚠️  Pickup join failed: {exc}")
             reply = "⚠️  I couldn't post in the pickup channel. Let an admin know."
@@ -511,7 +512,7 @@ class PickupGames:
             if message:
                 try:
                     await message.edit(
-                        content=f"🎮 <@{user_id}> is looking for a pickup game "
+                        content=f"🔮 <@{user_id}> is looking for a pickup game "
                                 f"until <t:{until}:t>. Anyone in?",
                         allowed_mentions=discord.AllowedMentions.none())
                 except discord.HTTPException:
@@ -520,7 +521,7 @@ class PickupGames:
 
         panel.queue[user_id] = (now, until)
         await self._refresh(panel)
-        reply = (f"🎮 You're in the queue until <t:{until}:t>. "
+        reply = (f"🔮 You're in the queue until <t:{until}:t>. "
                  f"I'll tag you when someone else wants to play. {panel.newest.jump_url}")
         try:
             if await self._announce(panel, user_id, until):
@@ -580,6 +581,7 @@ class PickupGames:
         numbers = [i for i, deck in enumerate(decks) if deck[0] not in taken]
         pick = random.choice(numbers or range(len(decks)))
         owner, main, side = decks[pick]
+        rerolled = self.rolls.get(interaction.user.id, ("", 0))[1] > cutoff
         self.rolls[interaction.user.id] = (owner, time.time())
 
         # "Tim (NCR)" -> "Tim's deck (NCR)"
@@ -587,6 +589,19 @@ class PickupGames:
         title = discord.utils.escape_markdown(f"{name}'s deck" + (f" ({team}" if team else ""))
         text = (f"🎲 You rolled **{pick + 1}** (out of {len(decks)}). "
                 f"You'll be playing **{title}**!")
+
+        # Share the result publicly; the decklist file stays private.
+        panel = self._panel_for(interaction)
+        if panel:
+            try:
+                result = (f"rolled again and got **{pick + 1}**. Now playing **{title}**!"
+                          if rerolled else
+                          f"rolled **{pick + 1}** and will be playing **{title}**!")
+                await panel.message.channel.send(
+                    f"🎲 {interaction.user.mention} {result}",
+                    allowed_mentions=discord.AllowedMentions.none())
+            except discord.HTTPException as exc:
+                print(f"⚠️  Could not post deck roll: {exc}")
         options = dict(view=RollView(self, "Roll again"), ephemeral=True,
                        allowed_mentions=discord.AllowedMentions.none())
         try:

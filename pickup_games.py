@@ -16,7 +16,10 @@ panel pinned.
 When chat buries the panel, the bot posts a live copy at the bottom and removes
 the previous copy. The pinned original stays where it is.
 
-After joining, players are privately offered a random Roto deck. Decks are read
+After joining, players can say whether they want to play on or off mic. It's shown
+to others but never blocks a match.
+
+They are also privately offered a random Roto deck. Decks are read
 live from the Decklists tab of the Roto tracker sheet, which must stay viewable
 by anyone with the link. Set ROTO_SHEET_ID in Railway to turn this on. Keep the ID
 out of this file: the repo is public and anyone with the link can edit the sheet.
@@ -48,8 +51,37 @@ DECK_SHEET_ID  = os.environ.get("ROTO_SHEET_ID", "").strip()   # blank = no deck
 DECK_SHEET_GID = "1902819900"
 DECK_HOLD      = 2 * 60 * 60     # don't give out a deck someone else rolled this recently
 
+# Mic choices, as shown on the panel, in posts and on the buttons.
+MIC = {"on": ("🎙️", "On mic"), "off": ("🔇", "Off mic")}
+
 # One waiting player per line; this is also how the queue is read back.
-ENTRY_RE = re.compile(r"<@(\d+)> · since <t:(\d+):R> · until <t:(\d+):t>")
+ENTRY_RE = re.compile(r"<@(\d+)> · since <t:(\d+):R> · until <t:(\d+):t>(?: · (🎙️|🔇))?")
+
+
+def mic_text(choice: str | None) -> str:
+    return " · {} {}".format(*MIC[choice]) if choice else ""
+
+
+def looking_text(user_id: int, until: int, mic: str | None = None) -> str:
+    return (f"🔮 <@{user_id}> is looking for a pickup game until <t:{until}:t>"
+            f"{mic_text(mic)}. Anyone in?")
+
+
+class Match:
+    """A "Game on!" post, kept so players can still set their mic choice on it."""
+
+    def __init__(self, players: tuple[int, int], mic: dict[int, str]):
+        self.players = players
+        self.mic = mic
+        self.message: discord.Message | None = None
+
+    def text(self) -> str:
+        first, second = self.players
+        mics = "".join(f"\n<@{u}>{mic_text(self.mic[u])}"
+                       for u in self.players if u in self.mic)
+        return (f"⚔️ **Game on!** <@{first}> and <@{second}>, you're both looking "
+                f"for a pickup game. Work out the details here, and have fun!{mics}\n"
+                "-# Fell through? Hit Requeue to get back in line.")
 
 
 class Panel:
@@ -60,6 +92,7 @@ class Panel:
         self.copy: discord.Message | None = None      # newest repost, if any
         self.buried = 0                               # messages since the newest one
         self.queue: dict[int, tuple[int, int]] = {}   # user id -> (since, until)
+        self.mic: dict[int, str] = {}                 # user id -> "on" or "off"
         self.lock = asyncio.Lock()
         self.last_ping = 0.0
         self.announcements: dict[int, discord.Message] = {}  # user id -> post
@@ -70,12 +103,17 @@ class Panel:
 
     def load(self):
         text = self.message.embeds[0].description or ""
-        self.queue = {int(u): (int(s), int(e)) for u, s, e in ENTRY_RE.findall(text)}
+        self.queue, self.mic = {}, {}
+        for user, since, until, icon in ENTRY_RE.findall(text):
+            self.queue[int(user)] = (int(since), int(until))
+            for choice, (emoji, _) in MIC.items():
+                if icon == emoji:
+                    self.mic[int(user)] = choice
 
     def embed(self) -> discord.Embed:
         if self.queue:
             waiting = "\n".join(
-                f"<@{u}> · since <t:{s}:R> · until <t:{e}:t>"
+                f"<@{u}> · since <t:{s}:R> · until <t:{e}:t>{mic_text(self.mic.get(u))}"
                 for u, (s, e) in self.queue.items()
             )
         else:
@@ -177,6 +215,30 @@ class RollView(discord.ui.View):
         self.add_item(RollButton(label))
 
 
+class MicButton(discord.ui.Button):
+    def __init__(self, choice: str, selected: bool = False):
+        emoji, label = MIC[choice]
+        super().__init__(label=label, emoji=emoji, custom_id=f"pickup_mic_{choice}",
+                         style=discord.ButtonStyle.success if selected
+                         else discord.ButtonStyle.secondary)
+        self.choice = choice
+
+    async def callback(self, interaction: discord.Interaction):
+        await self.view.games.handle_mic(interaction, self.choice)
+
+
+class ConfirmView(discord.ui.View):
+    """Buttons on the private "you're in the queue" / "you're matched" reply."""
+
+    def __init__(self, games: "PickupGames", mic: str | None = None):
+        super().__init__(timeout=None)
+        self.games = games
+        for choice in MIC:
+            self.add_item(MicButton(choice, selected=choice == mic))
+        if DECK_SHEET_ID:
+            self.add_item(RollButton())
+
+
 class JoinView(discord.ui.View):
     """Join button, for "X wants a game" posts and match posts."""
 
@@ -223,6 +285,7 @@ class PickupGames:
         self.recovered = False
         self.decks: list = []                             # last good read of the sheet
         self.rolls: dict[int, tuple[str, float]] = {}     # user id -> (owner, when)
+        self.matches: dict[int, Match] = {}               # user id -> latest match
 
     def register(self):
         """Call from setup_hook: adds the buttons, commands and expiry timer."""
@@ -230,6 +293,7 @@ class PickupGames:
         self.bot.add_view(JoinView(self, "I'm in", "🔮"))
         self.bot.add_view(HoursView(self))
         self.bot.add_view(RollView(self))
+        self.bot.add_view(ConfirmView(self))
         guild = discord.Object(id=self.guild_id)
 
         @self.bot.tree.command(name="lfg", guild=guild,
@@ -406,11 +470,24 @@ class PickupGames:
             except discord.HTTPException:
                 pass
 
+    async def _update_announcement(self, panel: Panel, user_id: int):
+        """Bring a "X wants a game" post in line with their time and mic choice."""
+        message = panel.announcements.get(user_id)
+        if message:
+            try:
+                await message.edit(
+                    content=looking_text(user_id, panel.queue[user_id][1],
+                                         panel.mic.get(user_id)),
+                    allowed_mentions=discord.AllowedMentions.none())
+            except discord.HTTPException:
+                pass
+
     async def _expire(self, panel: Panel) -> bool:
         now = time.time()
         expired = [u for u, (_, until) in panel.queue.items() if until <= now]
         for user_id in expired:
             del panel.queue[user_id]
+            panel.mic.pop(user_id, None)
             await self._close_announcement(
                 panel, user_id, f"⌛ <@{user_id}> is no longer waiting for a pickup game.")
         return bool(expired)
@@ -423,7 +500,7 @@ class PickupGames:
                     and time.time() - panel.last_ping >= PING_COOLDOWN)
         message = await channel.send(
             content=(f"{role.mention} " if ping else "")
-            + f"🔮 <@{user_id}> is looking for a pickup game until <t:{until}:t>. Anyone in?",
+            + looking_text(user_id, until, panel.mic.get(user_id)),
             view=JoinView(self, "I'm in", "🔮"),
             allowed_mentions=discord.AllowedMentions(
                 everyone=False, users=False, roles=[role] if ping else False),
@@ -460,10 +537,12 @@ class PickupGames:
             await self._no_panel(interaction)
             return
         user_id = interaction.user.id
-        view = RollView(self) if DECK_SHEET_ID else None
+        view = None
         try:
             async with panel.lock:
                 reply = await self._join(panel, user_id, hours)
+                view = ConfirmView(self, panel.mic.get(user_id))
+            reply += "\n\n🎙️ **On mic or off?** Tap one below to let people know."
             if DECK_SHEET_ID:
                 reply += ("\n\n🎲 **Want to play a random Roto deck?** Roll below, "
                           "and I'll post what you got in the pickup channel.")
@@ -486,13 +565,11 @@ class PickupGames:
             view = JoinView(self, "Requeue", "🔁")
             if DECK_SHEET_ID:
                 view.add_item(RollButton())
+            players = (opponent, user_id)
+            match = Match(players, {u: panel.mic[u] for u in players if u in panel.mic})
             # Post first: if this fails, nobody loses their place in the queue.
-            match = await panel.message.channel.send(
-                content=(
-                    f"⚔️ **Game on!** <@{opponent}> and <@{user_id}>, you're both looking "
-                    "for a pickup game. Work out the details here, and have fun!\n"
-                    "-# Fell through? Hit Requeue to get back in line."
-                ),
+            match.message = await panel.message.channel.send(
+                content=match.text(),
                 view=view,
                 allowed_mentions=discord.AllowedMentions(
                     everyone=False, roles=False,
@@ -500,23 +577,17 @@ class PickupGames:
             )
             for u in (opponent, user_id):
                 panel.queue.pop(u, None)
+                panel.mic.pop(u, None)
+                self.matches[u] = match
                 await self._close_announcement(
                     panel, u, f"✅ <@{u}> found a pickup game.")
             await self._refresh(panel)
-            return f"⚔️ You're matched with <@{opponent}>! {match.jump_url}"
+            return f"⚔️ You're matched with <@{opponent}>! {match.message.jump_url}"
 
         if user_id in panel.queue:
             panel.queue[user_id] = (panel.queue[user_id][0], until)
             await self._refresh(panel)
-            message = panel.announcements.get(user_id)
-            if message:
-                try:
-                    await message.edit(
-                        content=f"🔮 <@{user_id}> is looking for a pickup game "
-                                f"until <t:{until}:t>. Anyone in?",
-                        allowed_mentions=discord.AllowedMentions.none())
-                except discord.HTTPException:
-                    pass
+            await self._update_announcement(panel, user_id)
             return f"You're already in the queue. You're now in until <t:{until}:t>."
 
         panel.queue[user_id] = (now, until)
@@ -539,6 +610,7 @@ class PickupGames:
         user_id = interaction.user.id
         async with panel.lock:
             was_in = panel.queue.pop(user_id, None)
+            panel.mic.pop(user_id, None)
             if was_in:
                 await self._close_announcement(
                     panel, user_id,
@@ -547,6 +619,40 @@ class PickupGames:
         await interaction.followup.send(
             "You've left the queue. 👋" if was_in else "You're not in the queue.",
             ephemeral=True)
+
+    async def handle_mic(self, interaction: discord.Interaction, choice: str):
+        """Set on/off mic. Tapping the current choice again clears it."""
+        await interaction.response.defer()
+        panel = self._panel_for(interaction)
+        user_id = interaction.user.id
+        if not panel:
+            await self._no_panel(interaction)
+            return
+        async with panel.lock:
+            match = self.matches.get(user_id)
+            queued = user_id in panel.queue
+            if not queued and not match:
+                await interaction.followup.send(
+                    "You're not in the queue right now, so there's nothing to update.",
+                    ephemeral=True)
+                return
+            mics = panel.mic if queued else match.mic
+            if mics.get(user_id) == choice:
+                del mics[user_id]
+            else:
+                mics[user_id] = choice
+            selected = mics.get(user_id)
+            if queued:
+                await self._refresh(panel)
+                await self._update_announcement(panel, user_id)
+            else:
+                try:
+                    await match.message.edit(
+                        content=match.text(),
+                        allowed_mentions=discord.AllowedMentions.none())
+                except discord.HTTPException as exc:
+                    print(f"⚠️  Could not update match post: {exc}")
+        await interaction.edit_original_response(view=ConfirmView(self, selected))
 
     async def _load_decks(self) -> list:
         """Read the sheet fresh so deck edits show up; fall back to the last copy."""
@@ -659,6 +765,7 @@ class PickupGames:
             panel = Panel(message)
             if old:   # reposting: keep whoever is waiting
                 panel.queue = old.queue
+                panel.mic = old.mic
                 panel.announcements = old.announcements
                 panel.last_ping = old.last_ping
             self.panels[channel.id] = panel

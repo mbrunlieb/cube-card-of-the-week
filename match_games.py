@@ -13,8 +13,8 @@ who share a format are matched, and the bot tags both. Each can then roll for a 
 deck, privately choose one from the list, or say they have their own.
 
 Decks are in decks/<format>.json. deck_refresh.py updates the Magic Online formats
-every week. Old School and Middle School are edited by hand. The bot reads the
-newest copy from GitHub, and falls back on the files it was deployed with.
+every week. Old School, Middle School and Value Vintage are edited by hand. The bot
+reads the newest copy from GitHub, and falls back on the files it was deployed with.
 
 The queue is stored in the panel post itself, so it survives restarts. On startup
 the bot finds its panels by looking at pinned messages, so keep the panel pinned.
@@ -41,6 +41,8 @@ FORMATS = {
     "modern":        "Modern",
     "standard":      "Standard",
     "premodern":     "Premodern",
+    "pauper":        "Pauper",
+    "value-vintage": "Value Vintage",
     "middle-school": "Middle School",
     "old-school":    "Old School",
 }
@@ -183,13 +185,15 @@ class Panel:
 def read_decks(text: str) -> list[dict]:
     """A deck file as [{name, share, lists: [{main, side, ...}]}].
 
+    A version can have a "link" to its decklist instead of the cards themselves.
+
     Weekly files hold several versions of each deck. Hand-kept files are a plain
     list with one version each.
     """
     data = json.loads(text)
     decks = [{"name": d["name"], "share": d.get("share"), "lists": d.get("lists") or [d]}
              for d in (data["decks"] if isinstance(data, dict) else data)]
-    if not decks or not all(version["main"] for d in decks for version in d["lists"]):
+    if not decks or not all(version.get("main") or version.get("link") for d in decks for version in d["lists"]):
         raise ValueError("no decks in the file")
     return decks
 
@@ -769,9 +773,13 @@ class MatchGames:
 
     async def _send_deck(self, interaction: discord.Interaction, fmt: str, text: str,
                          deck: dict, version: dict, view: discord.ui.View):
-        await interaction.followup.send(
-            f"{text}{credit(version)}", file=deck_file(f"{FORMATS[fmt]} {deck['name']}", version),
-            view=view, ephemeral=True, allowed_mentions=NO_PINGS)
+        extra = {}
+        if version.get("main"):
+            extra["file"] = deck_file(f"{FORMATS[fmt]} {deck['name']}", version)
+        else:
+            text += f"\n📄 Decklist: <{version['link']}>"
+        await interaction.followup.send(f"{text}{credit(version)}", view=view, ephemeral=True,
+                                        allowed_mentions=NO_PINGS, **extra)
 
     async def handle_roll(self, interaction: discord.Interaction, fmt: str):
         await interaction.response.defer(ephemeral=True, thinking=True)

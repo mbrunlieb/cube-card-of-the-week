@@ -17,7 +17,8 @@ Regent" and is added. To rename a deck, edit its name in names.json.
 
 In a month with fewer than SLOTS different decks, last week's other decks fill the
 gaps. If a format has too little data, or anything fails, its current file is left alone.
-Old School and Middle School aren't on Magic Online. Their files are edited by hand.
+Old School, Middle School and Value Vintage don't have results there. Their files are
+edited by hand.
 
 Only the Python standard library is needed.
 """
@@ -36,7 +37,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-FORMATS     = ("standard", "modern", "legacy", "vintage", "premodern")
+FORMATS     = ("standard", "modern", "legacy", "vintage", "premodern", "pauper")
 WINDOW_DAYS = 31      # how far back results count
 WORKERS     = 4       # pages fetched at once; the site is slow, so keep this low
 TRIES       = 6
@@ -46,7 +47,7 @@ MIN_DECKS   = 100     # don't rebuild a format from fewer lists than this
 SAME_DECK   = 0.45    # lists sharing this much are the same deck
 SAME_NAME   = 0.45    # a group this close to a named deck takes its name
 # These formats are full of shared staples, so common cards count for less.
-WEIGH_RARITY = {"legacy", "vintage", "premodern"}
+WEIGH_RARITY = {"legacy", "vintage", "premodern", "pauper"}
 # Cards that make an otherwise similar list its own deck.
 KEY_CARDS   = {"modern": ["Goryo's Vengeance"]}
 

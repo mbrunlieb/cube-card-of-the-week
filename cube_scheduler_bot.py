@@ -20,6 +20,7 @@ import discord
 from discord.ext import commands, tasks
 from discord import app_commands
 
+from match_games import MatchGames
 from pickup_games import PickupGames
 
 # ── Config ────────────────────────────────────────────────────────────────────
@@ -145,6 +146,8 @@ class CubeBot(commands.Bot):
         self.add_view(ConfirmationView(bot_ref=self))
         self.pickup = PickupGames(self, GUILD_ID)   # /lfg queue, see pickup_games.py
         self.pickup.register()
+        self.matches = MatchGames(self, GUILD_ID)   # /match by format, see match_games.py
+        self.matches.register()
         self.daily_task.start()
 
     async def on_ready(self):
@@ -155,6 +158,7 @@ class CubeBot(commands.Bot):
         await self.tree.sync(guild=guild_obj)
         await self.recover_state()
         await self.pickup.recover()
+        await self.matches.recover()
 
     # ── State persistence (channel topic as key-value store) ─────────────────
 

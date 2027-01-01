@@ -1,0 +1,79 @@
+name: Deck Refresh
+
+# Keeps the matchmaking bot's meta decks current (see deck_refresh.py).
+# Every day: save new Magic Online results. Thursdays: also rebuild decks/*.json.
+
+on:
+  schedule:
+    - cron: "20 9 * * *"
+  workflow_dispatch:
+    inputs:
+      build:
+        description: 'Rebuild the deck lists now'
+        type: boolean
+        default: true
+
+concurrency: deck-refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Results live in the Actions cache, so they don't pile up in the repository.
+      # Caches can't be changed, so each run saves a new one and loads the latest.
+      - name: Load saved results
+        uses: actions/cache/restore@v4
+        with:
+          path: .mtgo-cache
+          key: mtgo-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: mtgo-
+
+      - name: Collect new results
+        run: python deck_refresh.py collect
+
+      - name: Save results
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .mtgo-cache
+          key: mtgo-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Check whether it's rebuild day
+        id: day
+        if: always()
+        env:
+          MANUAL: ${{ inputs.build }}
+        run: |
+          if [ "$MANUAL" = "true" ] || { [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(date -u +%u)" = "4" ]; }; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild deck lists
+        id: build
+        if: always() && steps.day.outputs.build == 'true'
+        run: python deck_refresh.py build
+
+      - name: Commit new deck lists
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add decks
+          git diff --staged --quiet && exit 0
+          git commit -m "Update matchmaking decks"
+          git pull --rebase origin main
+          git push

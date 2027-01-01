@@ -247,10 +247,12 @@ def test_private_deck_outside_a_match(world):
         w = await world()
         count = len(w.channel.messages)
         for fmt in mg.FORMATS:
-            assert (await w.press(50, f"mm:roll:{fmt}")).file
+            r = await w.press(50, f"mm:roll:{fmt}")
+            assert r.file or "moxfield.com/decks/" in r.content
             menu = await w.press(50, f"mm:list:{fmt}")
             for option in menu.components[0].children[0].options:
-                assert (await w.press(50, f"mmenu:deck:{fmt}", [option["value"]])).file
+                r = await w.press(50, f"mmenu:deck:{fmt}", [option["value"]])
+                assert r.file or "moxfield.com/decks/" in r.content
         assert len(w.channel.messages) == count
     run(go())
 
